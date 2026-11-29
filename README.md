@@ -2,6 +2,9 @@
 
 个人产品手记与 AI 知识网站。纯 HTML、CSS 和 JavaScript，不需要 npm 依赖。
 
+- 网页预览：https://polly-lou.github.io/product-notes/
+- GitHub 仓库：https://github.com/Polly-Lou/product-notes
+
 ## 本地查看
 
 在项目目录运行：
@@ -29,9 +32,9 @@ python3 scripts/site.py build
 python3 -m http.server 8766 --directory dist
 ```
 
-推送 `main` 后，GitHub Actions 会重新构建并发布到 GitHub Pages。仓库需要启用 Settings → Pages → GitHub Actions；从私有仓库发布 Pages 需要账号支持此功能。
+推送 `main` 后，GitHub Actions 会重新构建并发布到 GitHub Pages。仓库已启用 Settings → Pages → GitHub Actions。
 
-代码仓库设为私有；预览网页按作者选择允许任何持有链接的人打开。当前构建会添加 `noindex` 与 `robots.txt`，暂不申请搜索收录；这不会给网页添加密码或访问限制。
+当前 GitHub 套餐不支持从私有仓库发布 Pages，作者已选择将源码仓库公开并使用 GitHub Pages。源码和网页均可公开访问，暂时不主动分享网站。构建会添加 `noindex` 与 `robots.txt`，暂不申请搜索收录；这不会给网页添加密码或访问限制。
 
 后续改动检查后提交并推送：
 
