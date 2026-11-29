@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="从模型、Harness 和 Agent 的分工，深入到执行循环、状态与恢复、产品设计和市面上的实现。">
+<title>Agent Harness：从模型到任务执行 · Product Notes</title>
+<link rel="icon" href="../ai-pm-assets/brand-mark.svg"><script src="../ai-pm-assets/theme-init.js?v=warm-default-1"></script>
+<link rel="stylesheet" href="../ai-pm-assets/harness-guide.css?v=import-2">
+</head>
+<body id="top">
+<a class="skip" href="#article">跳到正文</a>
+<header class="top"><div class="wrap">
+  <div class="page-bar"><a class="brand" href="../index.html?return=1#home"><img src="../ai-pm-assets/brand-mark.svg" width="28" height="28" alt="">Product Notes · polly</a><a class="button article-return" href="../sections/fundamentals.html">← 返回 AI 知识目录</a></div>
+  <nav class="nav" aria-label="章节"><a href="#concept">概念</a><a href="#architecture">结构</a><a href="#runtime">运行</a><a href="#implementation">实现</a><a href="#product">产品</a><a href="#landscape">市面形态</a></nav>
+</div></header>
+<main id="article" class="wrap">
+<section class="hero" aria-labelledby="title">
+  <div><span class="eyebrow">Agent 系统入门与实现</span>
+    <h1 id="title"><span>Agent</span><span>Harness</span></h1>
+    <p class="subtitle">模型如何变成能执行任务的 Agent</p>
+    <p class="intro">把一次模型生成拆开看：谁决定下一步，谁真的执行，谁保存状态，又凭什么说任务完成？</p>
+    <div class="actions"><a class="button primary" href="#concept">从概念开始 <span aria-hidden="true">↓</span></a><a class="button" href="#architecture">看 Harness 结构</a></div>
+  </div>
+  <figure class="map" aria-labelledby="map-caption">
+    <div class="map-head"><b>职责与数据流</b><span>箭头表示请求或结果</span></div>
+    <svg viewBox="0 0 424 306" role="img" aria-labelledby="map-title map-desc">
+      <title id="map-title">模型、Harness 和 Agent 的关系</title><desc id="map-desc">用户把目标交给 Agent。Harness 准备上下文并请求模型，模型返回行动提议，Harness 受控调用工具并接收回执，将结果或任务状态交给用户。</desc>
+      <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" style="fill:var(--accent)"/></marker></defs>
+      <rect x="111" y="15" width="201" height="39" rx="5" class="node"/><text x="211" y="40" text-anchor="middle" class="label">用户 / 产品入口</text>
+      <rect x="13" y="86" width="398" height="158" rx="5" class="shell"/><text x="28" y="109" class="shell-label">Agent 系统</text>
+      <rect x="29" y="133" width="122" height="52" rx="5" class="node"/><text x="90" y="154" text-anchor="middle" class="label">模型</text><text x="90" y="173" text-anchor="middle" class="hint">提出行动</text>
+      <rect x="253" y="133" width="138" height="52" rx="5" class="core"/><text x="322" y="154" text-anchor="middle" class="label">Harness</text><text x="322" y="173" text-anchor="middle" class="hint">编排与约束执行</text>
+      <path d="M242 147H162" class="edge"/><path d="M162 171H242" class="edge"/>
+      <text x="202" y="140" text-anchor="middle" class="hint">上下文</text><text x="202" y="191" text-anchor="middle" class="hint">行动提议</text>
+      <path d="M222 55V72H322V127" class="edge"/><path d="M270 126V81H174V58" class="edge"/>
+      <path d="M322 188V202" class="state-link"/><rect x="224" y="203" width="166" height="31" rx="5" class="node"/><text x="307" y="223" text-anchor="middle" class="hint">执行策略 / 任务状态</text>
+      <rect x="111" y="259" width="201" height="36" rx="5" class="node"/><text x="211" y="282" text-anchor="middle" class="label">工具 / 外部系统</text>
+      <path d="M392 159H402V277H319" class="edge"/><path d="M105 277H64V219H218" class="edge"/><text x="131" y="211" text-anchor="middle" class="hint">业务回执</text>
+    </svg>
+    <figcaption id="map-caption">工具可以由平台或第三方托管；图画的是职责边界，不是部署拓扑。</figcaption>
+  </figure>
+</section>
+
+<section id="concept" aria-labelledby="concept-title">
+  <header class="section-head"><h2 id="concept-title"><span class="chapter">01</span>Harness 是什么？</h2><p>把模型放进一个能读取环境、调用工具、根据反馈继续推进的运行系统，模型才有机会把「知道怎么做」变成「实际做了」。</p></header>
+  <div class="cols">
+    <div class="stack">
+      <p class="formula">Agent 系统 ≈ 模型 + Harness + 任务与工具环境<small>这是职责拆解，不是固定组件清单。不同产品划在 Harness 内外的边界不完全一样。</small></p>
+      <dl class="defs">
+        <div><dt>模型<br><small>Model</small></dt><dd>读入消息和工具描述，产生一段文本或结构化的工具调用提议。<code>call_tool</code> 是提议，不是执行回执。</dd></div>
+        <div><dt>Harness<br><small>运行框架</small></dt><dd>选择给模型看什么，决定哪些操作可执行，回填结果，管理状态、预算、暂停和交付。</dd></div>
+        <div><dt>Agent<br><small>任务系统</small></dt><dd>面向目标行动的整体。模型参与决定路径，Harness 把行动放进有反馈、有边界的执行过程。</dd></div>
+      </dl>
+    </div>
+    <aside class="aside"><h3>不要把所有自动化都叫 Agent</h3><p><strong>单次模型调用</strong>只需要输入和输出。<strong>固定工作流</strong>可以有模型节点，但主要路径由程序预先定义。<strong>Agent</strong>在授权和预算内，根据运行结果动态选择下一步。三者可以嵌套。</p><p>Prompt 是给模型的指令；Skill 可封装任务规则和做法；MCP 提供连接工具等能力的协议。这些都可被 Harness 使用，但单独有其中之一，不等于有完整执行系统。</p></aside>
+  </div>
+</section>
+
+<section id="architecture" aria-labelledby="arch-heading">
+  <header class="section-head"><h2 id="arch-heading"><span class="chapter">02</span>Harness 内部是什么结构？</h2><p>先看运行时的三件事：准备模型输入，控制执行循环，管理工具调用。</p></header>
+  <figure class="simple-diagram" id="architecture-diagram" aria-label="Harness 核心结构简图">
+    <div class="simple-inlet"><div class="simple-node"><b>用户 / 产品入口</b></div><div class="simple-arrow"><span aria-hidden="true">↕</span><small>收请求、发回复</small></div></div>
+    <div class="simple-frame"><h3>Harness 运行时</h3><div class="simple-core">
+      <div class="simple-node"><b>上下文管理</b><small>组装规则、历史和 Skill</small></div>
+      <div class="simple-arrow"><span class="desktop-arrow" aria-hidden="true">→</span><span class="mobile-arrow" aria-hidden="true">↓</span><small>提供输入</small></div>
+      <div class="simple-node central"><b>Agent Loop</b><small>调用模型并推进任务</small></div>
+      <div class="simple-arrow"><span class="desktop-arrow" aria-hidden="true">⇄</span><span class="mobile-arrow" aria-hidden="true">↕</span><small>请求与结果</small></div>
+      <div class="simple-node"><b>工具执行</b><small>先校验权限和参数，再调用</small></div>
+    </div></div>
+    <div class="simple-deps" aria-label="Harness 外部依赖">
+      <div class="dep-model"><div class="simple-arrow"><span aria-hidden="true">↕</span><small><span class="mobile-arrow">Loop：</span>推理请求 / 提议</small></div><div class="simple-node"><b>外部模型</b></div></div>
+      <div class="dep-tool"><div class="simple-arrow"><span aria-hidden="true">↕</span><small><span class="mobile-arrow">工具执行：</span>调用 / 回执</small></div><div class="simple-node"><b>外部工具 / 业务系统</b></div></div>
+    </div>
+    <figcaption>框内是 Harness 的运行主干。模型提出下一步，Loop 推进任务，工具执行层发起外部操作。</figcaption>
+  </figure>
+
+</section>
+
+<section id="runtime" aria-labelledby="runtime-title">
+  <header class="section-head"><h2 id="runtime-title"><span class="chapter">03</span>一轮执行是怎样跑的？</h2><p>看清一个分叉：模型返回工具请求时，执行后要回到模型；返回候选答复时，检查后就可以结束这一轮。</p></header>
+  <figure class="simple-diagram" id="request-sequence" aria-label="执行循环两条主路径">
+    <div class="simple-node central starter"><b>组装上下文 <span aria-hidden="true">→</span> 调用模型</b></div>
+    <div class="fork-label"><span aria-hidden="true">↓</span>模型返回</div>
+    <div class="simple-branches">
+      <div class="branch"><b>工具请求</b><p>校验后执行；不通过就返回原因。</p><p class="next-state"><span aria-hidden="true">↶</span> 回填结果，再调用模型</p></div>
+      <div class="branch"><b>候选答复</b><p>按规则检查，通过后回复。</p><p class="next-state"><span aria-hidden="true">→</span> 这一轮可以结束</p></div>
+    </div>
+
+  </figure>
+
+  <div class="lab" id="replay" aria-labelledby="replay-title">
+    <div class="lab-head"><h3 id="replay-title">执行回放 <small class="caption">教学模拟</small></h3><div class="scenarios" role="group" aria-label="选择教学情境"><button type="button" class="button" data-scenario="search" aria-pressed="true">查资料</button><button type="button" class="button" data-scenario="approval" aria-pressed="false">等确认</button><button type="button" class="button" data-scenario="timeout" aria-pressed="false">写入超时</button></div></div>
+    <div class="lab-grid"><ol class="timeline" id="trace" aria-label="执行事件"></ol><div class="inspector" aria-live="polite" aria-atomic="true">
+      <div class="event-meta"><span id="actor">Harness</span><code id="event-type">turn.started</code></div>
+      <h4 id="event-title">接收请求</h4><p id="event-note">装配目标、规则与本次可用工具。打开脚本后可逐步查看各分支。</p>
+      <dl class="state"><div><dt>当前轮次</dt><dd id="turn-state">第 1 轮 · 执行中</dd></div><div><dt>任务状态</dt><dd id="task-state">执行中</dd></div><div><dt>关键证据</dt><dd id="evidence">尚无回执</dd></div></dl>
+      <pre><code id="payload">{ "goal": "找出资料并给出出处" }</code></pre>
+      <div class="surface"><b>用户侧：</b><span id="user-view">请求已接收。</span></div>
+    </div></div>
+    <div class="lab-foot"><button class="button" id="prev" type="button" disabled>← 上一步</button><output id="position" aria-label="回放进度">1 / 6</output><button class="button primary" id="next" type="button">下一步 →</button></div>
+    <noscript><p class="aside">未启用 JavaScript。正常链路：模型提出检索 → Harness 校验并调用 → 回填文档引用 → 核验后交付。审批分支保存后等待，超时分支先核对业务状态。</p></noscript>
+  </div>
+  <p class="caption runtime-note">在本文示例中，Step 是可追踪的一次推进，Turn 是一次交互执行，Task 是可跨轮次的业务目标。不同实现也可能使用 Run、Item、Thread 等术语。完成一个 Turn 或流式连接结束，都不是完成 Task 的证据。</p>
+</section>
+
+<section id="implementation" aria-labelledby="implementation-title">
+  <header class="section-head"><h2 id="implementation-title"><span class="chapter">04</span>把机制写进程序</h2><p>运行时的核心不是一条长 Prompt，而是一组可检查的契约：模型输出只是一种输入，只有 Harness 能推动受控执行，而业务系统的事实决定目标是否达成。</p></header>
+  <div class="contracts">
+    <div class="stack">
+      <h3>循环外面是任务状态机</h3>
+      <p>轮内可以多次「模型 → 工具 → 模型」。轮外还要管理<strong>谁拥有执行权、什么时候恢复、什么时候已经没有必要继续</strong>。两层状态应分别持久化。</p>
+      <dl class="defs">
+        <div><dt>继续执行</dt><dd>仍有可执行动作、剩余预算，且未收到中断信号。工具观察值成为下一次推理的输入。</dd></div>
+        <div><dt>暂停等待</dt><dd>等人确认、等用户补充，或等外部任务回调。保存等待原因、唤醒条件和恢复点，不让模型原地轮询。</dd></div>
+        <div><dt>交付完成</dt><dd>满足这次目标定义的验收条件。例如「已提交」和「已到账」需要不同的业务状态。</dd></div>
+        <div><dt>停止或交接</dt><dd>用户取消、预算见底、权限不足或不可恢复失败。记录最后已确认的外部状态，不把取消误写成回滚。</dd></div>
+      </dl>
+      <p class="rule-note">工程建议：任务由事件推进，写入时用事件去重和版本校验；恢复时重新确认权限、目标版本和执行归属。异步回调、取消与重试并发到达时，不能各自推进一份任务。</p>
+    </div>
+    <figure class="code-sample"><figcaption>教学伪代码：Runner 调度一次任务推进</figcaption><pre><code>run(task, event):
+  state = load_and_apply_once(task, event)
+  if terminal(state) or still_waiting(state): return state
+  if state.has_pending_write:
+    return reconcile_with_business_state(state)
+
+  while not cancelled(task) and reserve_next_step(state):
+    ctx = assemble(state, rules, allowed_tools(state))
+    action = model.next(ctx, deadline=state.deadline)
+    if cancelled(task): break
+
+    if action.is_tool_call:
+      gate = validate_schema_scope_and_preconditions(action)
+      if gate.requires_approval:
+        return save_wait(state, gate.approval_scope)
+      if not gate.allowed:
+        state = record_observation(state, gate.denial)
+        continue
+
+      intent = journal_intent_if_write(state, action)
+      obs = execute_bounded(action, intent?.idempotency_key)
+      state = commit_observation(state, obs)
+      if obs.write_outcome_unknown:
+        return save_wait_for_reconciliation(state)
+      continue
+
+    decision = verify_delivery(action.text, state.evidence)
+    if decision.needs_repair:
+      state = record_observation(state, decision.reason)
+      continue
+    return publish_turn_and_set_task_state(state, decision)
+
+  return stop_with_last_verified_state(state)</code></pre></figure>
+  </div>
+  <div class="topic"><h3>上下文、记忆、检查点分开存</h3>
+    <p><strong>上下文</strong>是此刻给模型的工作集；<strong>记忆</strong>是可按权限召回的知识或历史；<strong>检查点</strong>是同一任务能继续的状态。把三者塞进一段聊天摘要，会丢掉版本、授权范围和未确认写入等恢复时最需要的信息。</p>
+    <div class="folds">
+      <details open><summary>上下文装配：选材料，不是拼接全部历史</summary><p>优先放当前目标、有效指令、任务阶段、工具白名单和近期证据。旧工具输出可压缩成摘要加稳定引用；原文可按权限重新读取。区分可信系统指令与用户、网页和工具返回的数据；即使外部文本声称有授权，也不能改变运行时权限。</p></details>
+      <details><summary>记忆治理：历史是线索，不是当前事实</summary><p>临时请求不自动变成长期偏好。给存储条目记录来源、作用域、时间和失效条件。历史可提醒「上次承诺人工处理」，但实际工单是否存在、现在是否仍待处理，要以当前业务回读为准。</p></details>
+      <details><summary>任务恢复：恢复执行点，不等于重播所有动作</summary><p>检查点至少记录 <code>task_id</code>、阶段、对象和配置版本、确认过的产物或回执、等待条件和待核对动作。写入前记录业务意图及稳定幂等键；若调用超时，先查外部真实状态，再决定提交、重放、补偿或交人工。幂等效果依赖外部系统支持，不能靠本地随机生成键保证。</p></details>
+    </div>
+
+  </div>
+  <div class="topic"><h3>工具调用是一个协议，不是一个函数名</h3>
+    <div class="lanes" aria-label="工具执行契约"><div><b>声明</b><small>Schema、动作语义、读写风险、所需权限</small></div><div><b>预检</b><small>校验参数、身份、对象版本、审批与预算</small></div><div><b>执行</b><small>有界超时、错误分类、条件重试、幂等</small></div><div><b>回填</b><small>给模型观察值，给系统业务状态和证据引用</small></div></div>
+    <p>可以为一次调用保留 <code>call_id</code>、<code>status</code>、<code>retryable</code>、<code>state_changed</code> 和 <code>evidence_ref</code>。调用协议成功、业务请求受理、目标状态真实改变，是三个层次。<strong>只重试可安全重试的错误</strong>；审批拒绝、对象已变更或写入结果不明，都不应当原样重试。</p>
+    <p>为了定位问题，轨迹应关联任务、轮次、模型调用、工具请求和回执，并记录当时的模型、Skill 与策略版本。排障需要可观察事件，不需要公开模型的私有推理；日志也要有脱敏、访问控制和保留期限。</p>
+  </div>
+</section>
+
+<section id="product" aria-labelledby="product-title">
+  <header class="section-head"><h2 id="product-title"><span class="chapter">05</span>产品要定义什么？</h2><p>设计 Agent 产品，不只是挑一个模型和写业务规则。你要定义它能代用户做什么、何时交回控制权，以及什么事实才能对用户承诺完成。</p></header>
+  <div class="cols">
+    <ol class="product-list">
+      <li><div><h3>先定交付，不先定 Agent 数量</h3><p>写清输入、产物和业务验收。「生成草稿」「提交申请」「业务已办成」是不同目标。固定、可验收的步骤优先用工作流；歧义大、要根据环境决定路径的部分才交给模型。</p></div></li>
+      <li><div><h3>把授权展示成可确认的动作</h3><p>查询、生成草稿和对外写入的代价不同。确认页给出对象、动作、影响与范围；审批绑定特定对象和版本，发生变化就重新确认。权限由系统判定，不交给 Prompt 承诺。</p></div></li>
+      <li><div><h3>给等待、未知、交接设计界面</h3><p>展示「已回复」「等你确认」「外部系统处理中」等真正影响下一步的状态。失败时说明已完成到哪、还有什么没做、应由谁继续；不要用一直转圈掩盖未知。</p></div></li>
+      <li><div><h3>让验证影响产品决策</h3><p>高风险连同权限和前置条件同步拦截；复杂质量复核可以异步，不默认增加所有用户的首响时延。上线前用正常、拒绝、部分漏做、超时未知等任务做回归，拆开看解决率、错误承诺率和时延成本。</p></div></li>
+    </ol>
+    <div class="product-side">
+      <aside class="aside"><h3>三种检查，不解决同一个问题</h3><p><strong>同步门禁：</strong>这个动作或答复现在能不能放行？失败可直接拦截。</p><p><strong>轮后 Verify：</strong>已经回复的一轮是否漏查、误判或夸大？可记录、提醒或触发后续处理，不必阻塞本轮。</p><p><strong>离线评测：</strong>这次版本改动是否更好？用固定用例、证据与可复现的判分条件比较版本。</p></aside>
+
+    </div>
+  </div>
+
+  <p class="rule-note"><strong>上线后的产品还需要管理面。</strong> 把模型、Skill 和策略对应的生效版本与轨迹关联起来，才能回答「这次失误发生在哪套配置下」，也才有条件做定向灰度和回退。</p>
+</section>
+
+<section id="landscape" aria-labelledby="landscape-title">
+  <header class="section-head"><h2 id="landscape-title"><span class="chapter">06</span>市面上的 Harness 有哪些形态？</h2><p>成品 Agent、可编程运行时和编排底座不在同一层。比较时先问：执行循环和持久状态由谁提供？我还需要自己定义哪些产品行为？</p></header>
+  <div class="table-wrap"><table aria-label="代表性 Harness 方案对比">
+    <thead><tr><th scope="col">代表与形态</th><th scope="col">它负责什么</th><th scope="col">接入时还要决定什么</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">OpenAI Codex<br><small>成品 coding agent / App Server</small></th><td data-label="它负责">Codex 的执行循环调度模型和工具。App Server 把 Thread、Turn、Item、流式事件和审批接口暴露给集成方。</td><td data-label="接入决策">适合把编码执行接入自己的界面。业务任务对象、交付验收与用户状态文案仍需设计。</td></tr>
+      <tr><th scope="row">Claude Code / Agent SDK<br><small>成品工具与可编程运行时</small></th><td data-label="它负责">Agent SDK 提供驱动 Claude Code 的执行循环、内建工具、上下文管理、权限、会话和 Hooks。</td><td data-label="接入决策">从现成运行时起步，接入自己的工具并制定权限、记忆范围与领域验收。核对具体接口与部署方式。</td></tr>
+      <tr><th scope="row">OpenClaw<br><small>助理平台</small></th><td data-label="它负责">官方按入口、会话、运行、事件流和等待语义描述 Agent Loop，展示了助理如何组织持续交互。</td><td data-label="接入决策">围绕入口、身份和会话做集成时，先设计哪些工具在哪些会话里可用，状态和通知归谁管理。</td></tr>
+      <tr><th scope="row">LangGraph / Deep Agents<br><small>图编排底座 / 高层 Harness</small></th><td data-label="它负责">LangGraph 提供持久执行、流式输出和人工介入等编排基础；其文档将 Deep Agents 作为较高层的 Agent Harness 选项。</td><td data-label="接入决策">需要明确节点、条件边和检查点时，底座更灵活。业务节点、身份权限、状态呈现和验收由应用补齐。</td></tr>
+
+    </tbody>
+  </table></div>
+  <p class="caption table-note">代表性选例，不是完整名录或能力排名。权限、部署和接口会随产品变化。</p>
+</section>
+
+</main>
+<footer class="footer"><div class="wrap"><span>教学页面。回放不调用模型、工具或外部系统。</span></div></footer>
+<script>
+(() => {
+  'use strict';
+  // Teaching data only. Each event advances the displayed state via its patch.
+  const event = (title, actor, type, note, data, patch = {}) => ({ title, actor, type, note, data, patch });
+  const init = { turn: '第 1 轮 · 执行中', task: '执行中', evidence: '尚无回执', user: '已收到请求，正在处理。' };
+  const replay = {
+    search: [
+      event('接收检索请求', 'Harness', 'turn.started', '任务目标是给出带出处的结论。本轮只暴露有权限的检索工具，不提供发布或编辑能力。', { goal: '检索并引用资料', allowed_tools: ['search_docs'] }),
+      event('模型提出检索', '模型', 'model.tool_requested', '模型从当前上下文生成工具名和参数。这一步不会发送业务请求；工具名和参数仍要验证。', { tool: 'search_docs', args: { query: '任务状态' } }),
+      event('校验并调用工具', 'Harness', 'tool.dispatched', '检查 Schema、查询范围和当前身份，然后交给工具适配器。检索属于读操作，受超时和预算约束。', { call_id: 'c1', access: 'read', policy: 'allow' }),
+      event('回填可引用的结果', '工具 → Harness', 'tool.observed', '工具返回文档段落和出处。Harness 保留证据在轨迹里，并将适合模型阅读的摘要和引用放回上下文。', { call_id: 'c1', status: 'ok', evidence_ref: 'handbook#state' }, { evidence: '文档段落与引用' }),
+      event('模型生成候选结论', '模型', 'model.proposed_reply', '这里是同一轮的第二次模型调用。模型基于观察给出带引用的候选答复，不需要用户再发一条消息。', { citation: 'handbook#state', reply_kind: 'candidate' }),
+      event('核对引用后交付', 'Harness', 'turn.delivered', '按本例的验收规则检查出处是否来自已读取的证据。对于「找资料并给出处」这个目标，可以结束本轮，也可以关闭任务。', { turn: 'ended', task: 'completed', evidence_ref: 'handbook#state' }, { turn: '第 1 轮 · 已结束', task: '完成', user: '收到结论及引用出处。' })
+    ],
+    approval: [
+      event('用户请求发送一份报告', 'Harness', 'turn.started', '模型可以准备草稿。「发送」会影响外部用户，运行时对该动作启用确认策略。', { goal: '向项目组发送报告', mode: 'preview_then_confirm' }),
+      event('模型提出发送动作', '模型', 'model.tool_requested', '工具提议绑定了收件范围和草稿版本。模型不能通过生成「用户已同意」来获得授权。', { tool: 'send_report', target: '项目组', draft_rev: 4 }),
+      event('保存审批状态并等待', 'Harness', 'task.waiting_approval', '写下待审批动作和恢复点，结束当前轮。不调用发送工具，也不让模型轮询。', { checkpoint: 'ready_to_send', approval_scope: { target: '项目组', draft_rev: 4 } }, { turn: '第 1 轮 · 已结束', task: '等待用户确认', evidence: '草稿 v4，未发送', user: '看到草稿和收件范围，可确认或取消。' }),
+      event('用户确认，恢复任务', '用户 → Harness', 'task.resumed', '通过可信界面收到确认事件。验证事件属于此任务、草稿和权限未变；对象或版本变化要重新确认。', { approval: 'confirmed', approved_rev: 4, current_rev: 4 }, { turn: '第 2 轮 · 执行中', task: '执行中', evidence: '草稿 v4 已确认', user: '已确认，正在发送。' }),
+      event('收到真实发送回执', '工具 → Harness', 'tool.observed', '工具返回明确的发送确认。此处能承诺「已发送」，不能据此说对方已经阅读。', { status: 'sent', receipt: 'msg-demo-82' }, { evidence: '发送回执 msg-demo-82' }),
+      event('按已确认范围交付', 'Harness', 'turn.delivered', '本例目标是发送报告，不是确认对方阅读。交付只陈述回执能支撑的事实。', { task: 'completed', claim: '已发送' }, { turn: '第 2 轮 · 已结束', task: '完成', user: '报告已发送给项目组。' })
+    ],
+    timeout: [
+      event('准备已授权的退款操作', 'Harness', 'write.intent_recorded', '本例目标是款项到账，且授权已完成。调用前记录对象和这笔业务动作的稳定幂等键，用于恢复时核对。', { goal: '退款到账', order: 'demo-3', idempotency_key: 'refund-demo-3' }, { evidence: '已记录写入意图' }),
+      event('执行超时，结果不明', '工具 → Harness', 'tool.outcome_unknown', '网络超时只说明客户端没拿到确定结果。服务端可能已经受理，不能把它当失败重发，也不能显示退款成功。', { status: 'timeout', outcome: 'unknown' }, { evidence: '无确定写入回执', user: '退款状态待核对。' }),
+      event('保存进度，按业务状态核对', 'Harness', 'task.waiting_reconcile', '保留未确认写入，进入对账流程。异步核对按原业务标识读取权威系统，不再次提交退款。', { checkpoint: 'pending_reconciliation', next: 'get_refund_status' }, { turn: '第 1 轮 · 已结束', task: '等待状态核对' }),
+      event('核实已受理，但未到账', '业务系统 → Harness', 'task.external_pending', '回读发现原操作已经受理，因此不重发。目标是到账，任务继续等待外部完成事件。', { request_status: 'accepted', settlement: 'pending', evidence_ref: 'refund-demo-3' }, { task: '等待到账', evidence: '退款申请已受理', user: '退款申请已受理，尚未到账。' }),
+      event('回读确认到账', '业务系统 → Harness', 'task.completed', '外部事件唤起任务，系统去重并回读到账状态。由业务状态更新任务，即使没有新的用户发言或模型调用也可以完成。', { settlement: 'credited', evidence_ref: 'settlement-demo-3', task: 'completed' }, { task: '完成', evidence: '到账状态已确认', user: '显示已到账；按产品通知策略告知用户。' })
+    ]
+  };
+  const $ = id => document.getElementById(id);
+  const trace = $('trace');
+  const scenarios = [...document.querySelectorAll('[data-scenario]')];
+  const prev = $('prev');
+  const next = $('next');
+  let scenario = 'search', index = 0;
+
+  function move(to) {
+    const sequence = replay[scenario];
+    if (!Number.isInteger(to) || to < 0 || to >= sequence.length) return;
+    index = to;
+    const datum = sequence[to];
+    const state = sequence.slice(0, to + 1).reduce((acc, step) => ({ ...acc, ...step.patch }), init);
+    for (const [id, value] of Object.entries({
+      actor: datum.actor, 'event-type': datum.type, 'event-title': datum.title, 'event-note': datum.note,
+      'turn-state': state.turn, 'task-state': state.task, evidence: state.evidence, 'user-view': state.user,
+      payload: JSON.stringify(datum.data, null, 2), position: `${to + 1} / ${sequence.length}`
+    })) $(id).textContent = value;
+    [...trace.querySelectorAll('button')].forEach((button, i) => {
+      if (i === to) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+    });
+    prev.disabled = to === 0;
+    next.disabled = to === sequence.length - 1;
+  }
+
+  function select(key) {
+    if (!Object.hasOwn(replay, key)) return;
+    scenario = key;
+    trace.replaceChildren(...replay[key].map((step, i) => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      const numeral = document.createElement('span');
+      const title = document.createElement('span');
+      button.type = 'button';
+      numeral.className = 'event-index';
+      numeral.setAttribute('aria-hidden', 'true');
+      numeral.textContent = String(i + 1).padStart(2, '0');
+      title.textContent = step.title;
+      button.append(numeral, title);
+      button.addEventListener('click', () => move(i));
+      row.append(button);
+      return row;
+    }));
+    for (const button of scenarios) button.setAttribute('aria-pressed', String(button.dataset.scenario === key));
+    move(0);
+  }
+  for (const button of scenarios) button.addEventListener('click', () => select(button.dataset.scenario));
+  prev.addEventListener('click', () => move(index - 1));
+  next.addEventListener('click', () => move(index + 1));
+  select(scenario);
+
+  const nav = [...document.querySelectorAll('.nav a')];
+  if ('IntersectionObserver' in window) {
+    const observe = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        for (const match of nav) {
+          if (match.hash === '#' + entry.target.id) match.setAttribute('aria-current', 'location');
+          else match.removeAttribute('aria-current');
+        }
+      }
+    }, { rootMargin: '-108px 0px -58% 0px' });
+    for (const link of nav) observe.observe(document.querySelector(link.hash));
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "entrypoints": ["index.html", "sections/knowledge.html", "sections/resources.html"],
+  "runtime_assets": [
+    "ai-pm-assets/type-intro/stickers-a.webp",
+    "ai-pm-assets/type-intro/stickers-b.webp",
+    "ai-pm-assets/type-intro/mina-avatar.webp"
+  ],
+  "license_files": [
+    "ai-pm-assets/icons/LICENSE.txt",
+    "ai-pm-assets/illustrations/OIL-VISUAL-LICENSE.txt",
+    "ai-pm-assets/type-intro/INSTRUMENT-SERIF-OFL.txt",
+    "ai-pm-assets/type-intro/GEIST-MONO-OFL.txt"
+  ],
+  "search_indexing": false
+}

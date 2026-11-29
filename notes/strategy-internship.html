@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+  <title>AI 策略 PM 实习：用数据建立感知，把判断留给自己 · Product Notes</title>
+  <meta name="description" content="在腾讯实习一个多月后，对数据、逻辑、岗位边界、AI 判断和学生思维的五个感受。">
+  <script src="../ai-pm-assets/theme-init.js?v=warm-default-1"></script>
+  <link rel="icon" href="../ai-pm-assets/brand-mark.svg"><link rel="stylesheet" href="../ai-pm-assets/library.css"><link rel="stylesheet" href="../ai-pm-assets/reader.css"><link rel="stylesheet" href="../ai-pm-assets/reading-palette.css?v=clear-return-1"><link rel="stylesheet" href="../ai-pm-assets/reflection.css">
+</head>
+<body>
+  <a class="skip" href="#article">跳到正文</a>
+  <header class="top"><div class="wrap top-inner"><a class="brand" href="../index.html?return=1#home"><span class="brand-icon" aria-hidden="true"></span>Product Notes · polly</a><a class="back" href="../sections/reflections.html">← 返回感悟目录</a></div></header>
+  <main class="reader reflection" id="article" style="--swatch:#b89c78">
+    <header class="reader-head"><p class="tag">产品感悟 / 实习复盘</p><h1>AI 策略 PM 实习：用数据建立感知，把判断留给自己</h1><p class="article-meta">polly</p></header>
+    <article>
+      <p>在腾讯实习一个多月了，对应用侧的 AI 策略产品工作内容有了一定感知，我试着从“策略”两个字出发，从上下游归纳策略产品在做什么。</p>
+      <p>整个路径：</p>
+      <blockquote class="thought-chain"><p>发现问题 → 线上回流数据 → 数据分析 → 出策略解决问题 → 评测效果</p></blockquote>
+      <p>这里的评测又可以归为一个大类，和策略平级。策略定义“解决什么”，评测定义“怎么证明解决了”。</p>
+      <blockquote class="thought-chain"><p>确定评测方向 → 定义评测维度和标准 → 搭 LLM judge 链路 → 自动打标 → 人机对齐 → 例行化观测</p></blockquote>
+      <h2>我有几个明显的感受</h2>
+      <h3>1. 策略产品需要看很多数据，从数据中积累对产品表现的感知</h3>
+      <p>之前我认为看数据、做数据标注这类工作属于 dirty work，但我发现算法和产品的正职们也都需要标注大量数据，做标准对齐，共同优化来评测／优化产品表现。跟 mt 的讨论中，他也时常会举例说线上我见过 xxx 的 case。</p>
+      <p>我慢慢意识到，这类工作其实是基础，策略和评测都需要基于真实的数据去定义和决策，数据分析、badcase 归因也是核心的基础能力。</p>
+      <h3>2. 策略产品很锻炼人的逻辑能力</h3>
+      <p>什么样的数据才可以达到分析目标，比如要什么样的用户类型、意图类型，要全量 query 还是上下 10 轮；定评测标准的时候，如何把主观判断抽象成客观标准，以及不同评测维度之间是否有交叉，怎么从效果定位技术链路哪里出了问题等等。都需要良好的逻辑能力去梳理，也需要清晰的表达。</p>
+      <h3>3. 不想当算法的策略产品不是好产品</h3>
+      <p>策略产品日常基本只和算法打交道，久了会发现算法本质上也在做策略。特别是 AI 出现之后，写代码、跑 pipeline 这类执行层的壁垒被迅速拉平，岗位边界越来越模糊。</p>
+      <p>未来的分界可能不是算法／产品／评测，而是能用一切工具把问题闭环的人，和只能等别人定义问题的人。</p>
+      <h3>4. AI 可以帮助执行，但不要让 AI 代替思考和判断</h3>
+      <p>人是有惰性的，很多时候我们会因为 AI 的便捷，下意识地偷懒省掉思考的部分，但这不仅会让我们被 AI 带着走，也会让大脑越来越生锈。同时 AI 很擅长把自己的结论说得有理有据，但并不一定适合于我们的业务场景，对于 AI 给出的答案需要有自己的业务判断。</p>
+      <h3>5. 慢慢改掉“学生思维”也是实习的一大课题</h3>
+      <p>“学生思维”可以表现为，每次做需求都自己闷头干，跟 mt 讨论像交作业，等着被评价，也害怕不好的评价，所以会导致很紧绷，表达不清晰、思路也放不开。</p>
+      <p>其实工作中我们需要做到的是“先完成再完美”，遇到不清晰的直接问，有卡点及时同步，讨论的时候把 mt 当成伙伴，把重心放在怎么一起完成这项工作上，而不是放在对自己的评价上，这样会让自己更松弛，工作也会更顺畅。</p>
+      <p>一个月下来，用一句话总结这份工作，大概是：</p>
+      <blockquote><p>用数据建立感知，用逻辑定义标准，用一切工具把问题闭环，但把判断留给自己。</p></blockquote>
+
+    </article>
+
+  </main>
+</body>
+</html>

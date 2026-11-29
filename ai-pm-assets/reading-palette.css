@@ -1,0 +1,7 @@
+/* Shared print palette for the existing long-form layouts. */
+:root{--bg:#f7f3eb;--ink:#302d29;--muted:#71665b;--line:#d9d0c2;--body:#4b443c;--base:#faf6ef;--card:#fffaf1;--tint:#eee5d7;--soft:#eee5d7;--accent:#9d543b;--solid:#302d29;--action:#302d29;--on:#f7f3eb;--focus:#9d543b}
+:root[data-theme=dark]{--bg:#161412;--ink:#ece5d8;--muted:#bdb3a3;--line:#312b25;--body:#d8d0c3;--base:#1d1a17;--card:#24201c;--tint:#2c2721;--soft:#2b251e;--accent:#e5b94e;--solid:#e5b94e;--action:#e5b94e;--on:#241804;--focus:#e5b94e}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#161412;--ink:#ece5d8;--muted:#bdb3a3;--line:#312b25;--body:#d8d0c3;--base:#1d1a17;--card:#24201c;--tint:#2c2721;--soft:#2b251e;--accent:#e5b94e;--solid:#e5b94e;--action:#e5b94e;--on:#241804;--focus:#e5b94e}}
+.brand-icon{background-image:url(brand-mark.svg)}.reader-head{border-color:var(--accent)}.reader-head .tag{color:var(--accent)}.reader-head h1{font-family:"Helvetica Neue","PingFang SC",Arial,sans-serif}::selection{background:var(--ink);color:var(--bg)}
+.top{position:sticky;top:0;z-index:8}.top-inner{flex-wrap:wrap;gap:1rem;padding-block:.5rem}.back,.guide-back,.reader-foot .plain-link{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .85rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-weight:570;white-space:nowrap}
+@media(max-width:600px){.top-inner{gap:.4rem .75rem}.back{margin-left:auto;padding:.4rem .65rem;font-size:13px}.guide-back{padding:.35rem .6rem;font-size:13px}}

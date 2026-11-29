@@ -1,0 +1,30 @@
+# Product Notes · polly
+
+网站保持本地 HTML，打开 `index.html` 或通过本地预览服务访问即可。默认淡黄色浅色主题；手动切换后会记住选择。
+
+仓库与发布配置已整理：使用 `site.json` 与 `scripts/site.py` 检查并构建当前正式网站，过程文件留在本地。计划使用私有 GitHub 仓库保存源码，网页预览允许持有链接的人查看，暂不申请搜索收录。GitHub 登录、首次推送与远程发布完成后，以 README 中登记的实际链接为准。
+
+首页是统一的分类入口：知识与思考、资源收藏及关于我在同一页展示。导航里的知识与思考、资源收藏直接定位首页对应区域，不再经过一级聚合目录页。分类点击进入自己的目录页，再点击文章进入完整正文。
+
+| 分类 | 目录页 | 当前内容 |
+| --- | --- | --- |
+| AI 知识 | `sections/fundamentals.html` | Agent Harness 完整指南（含结构图与教学回放）、Token 计费 |
+| AI 产品拆解 | `sections/cases.html` | Grok Bot |
+| 产品感悟 | `sections/reflections.html` | 策略思考、AI 策略 PM 实习感悟 |
+| Skills 推荐 | `sections/skills.html` | 待添加 |
+| 学习书签 | `sections/links.html` | Oil Book、Zero2Agent |
+| 关于我 | `sections/about.html` | 经历与能力待填写 |
+
+首次进入或刷新首页会播放 Product Notes 入场动效与 Mina 头像，无跳过按钮。返回首页、站内返回和浏览器后退不播放开屏；返回后再次刷新首页仍会播放。分类页只在顶部提供返回首页入口；文章页只在顶部提供返回目录入口。
+
+开屏结束后，首页第一部分是可交互的 Product Notes 字样：鼠标经过时，附近字母以弹簧动效变成开屏里的 3D 图标，移开后还原。手机触碰字母也可触发，竖向滑动不受阻。首屏下缘露出分类入口，并提供“向下探索”链接；下方依次是知识与思考、资源收藏和关于我。减少动态效果时保留静态文字，字样滚出屏幕或动画稳定后停止逐帧计算。
+
+首页不显示文章列表或正文，不使用目录弹窗，也不展示或加载 3D 书。文章页面不展示来源附注、原帖链接、参考资料区或引用编号；学习书签中的站点链接作为收藏内容保留。
+
+首页样式和轻交互位于 `ai-pm-assets/home.css`、`home.js`；字母交互位于 `type-lens.css`、`type-lens.js`；目录页样式位于 `directory.css`；文章样式位于 `reader.css`、`reading-palette.css`；感悟文章另用 `reflection.css`。主题初始化位于 `theme-init.js`，入场动画位于 `type-intro.css`、`type-intro.js`。
+
+增加文章时，在相应目录页添加一条 `a.entry`，链接指向独立的文章 HTML，并更新目录页与首页卡片的数量。Skills 与个人经历只填写真实使用和经历，不用占位文案冒充经验。
+
+旧的 `sections/knowledge.html`、`sections/resources.html` 保留为兼容跳转，自动回到首页相应区域。PRD 文章及旧版 3D 书文件保留作历史素材，当前首页不引用。素材许可证保留在资产目录，页面不展示来源标注。
+
+Harness 文章位于 `notes/harness.html`，专题样式位于 `ai-pm-assets/harness-guide.css`。通用图解与三种教学回放均保留在本地文件中；OLA 专属实现、案例和对照项已移除，不依赖原先 8174 端口的服务。
