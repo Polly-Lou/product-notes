@@ -6,30 +6,31 @@
   <meta name="color-scheme" content="light dark">
   <title>Token 计费规则与降本方案 · polly 的 AI 产品手记</title>
   <meta name="description" content="了解模型 Token 的用量口径和逐次调用的计费规则，比较常见模型的公开价，按任务评估降本效果。">
-  <link rel="stylesheet" href="../ai-pm-assets/library.css">
-  <link rel="stylesheet" href="../ai-pm-assets/reading-palette.css?v=polly-brand-1">
-  <link rel="stylesheet" href="../ai-pm-assets/wordmark.css?v=1">
-  <link rel="stylesheet" href="../ai-pm-assets/token-guide.css?v=1">
   <script src="../ai-pm-assets/theme-init.js?v=warm-default-1"></script>
-  <script src="../ai-pm-assets/cost.js?v=2" defer></script>
+  <link rel="stylesheet" href="../ai-pm-assets/site-theme.css?v=1">
+  <link rel="stylesheet" href="../ai-pm-assets/wordmark.css?v=1">
+  <link rel="stylesheet" href="../ai-pm-assets/article.css?v=1">
+  <script src="../ai-pm-assets/site-controls.js?v=1" defer></script>
+  <link rel="stylesheet" href="../ai-pm-assets/token-guide.css?v=2">
 </head>
-<body>
-<a class="skip" href="#article">跳到正文</a>
-<header class="top"><div class="wrap top-inner"><a class="brand site-signature" href="../index.html?return=1#home"><span class="signature-name" lang="en">polly</span> <span class="signature-subtitle">的 AI 产品手记</span></a><a class="back" href="../sections/fundamentals.html">← 返回 AI 知识目录</a></div></header>
-<main class="token-layout" id="article">
-  <header class="doc-header">
-    <p class="token-kicker">AI 知识 / 成本估算</p>
-    <h1 id="title">Token 计费规则与降本方案</h1>
-    <p class="lead">一次模型调用的费用，由各类 Token 的用量和单价决定。评估降本效果时，同时看任务通过率和每个成功任务的成本。</p>
-  </header>
-  <nav class="contents" aria-label="目录">
-    <p class="contents-title" aria-hidden="true">目录</p>
-    <a href="#concepts">基本概念</a><a href="#rules">计费规则</a><a href="#prices">模型标准价</a><a href="#optimize">降本方案</a>
+<body class="article-page">
+  <a class="skip" href="#article">跳到正文</a>
+  <header class="site-header"><a class="brand site-signature" href="../index.html?return=1#home"><span class="signature-name" lang="en">polly</span> <span class="signature-subtitle">的 AI 产品手记</span></a><div class="site-header-actions"><a class="site-back" href="../sections/fundamentals.html" aria-label="返回目录：AI 知识"><span aria-hidden="true">←</span> 返回目录</a><button class="site-theme" type="button" hidden aria-label="切换主题">◐</button></div></header>
+<main class="reading-layout">
+  <nav class="reading-toc" aria-label="文章目录">
+    <p aria-hidden="true">目录</p>
+    <ol><li><a href="#concepts">基本概念</a></li><li><a href="#rules">计费规则</a></li><li><a href="#prices">模型价格</a></li><li><a href="#optimize">降本方案</a></li></ol>
   </nav>
-<article aria-labelledby="title">
+  <article class="reading-paper" id="article" aria-labelledby="title" tabindex="-1">
+    <header class="reading-masthead">
+      <p class="reading-label">AI 知识 / 成本估算</p>
+      <h1 id="title"><span class="title-phrase">Token 计费规则</span><wbr><span class="title-phrase">与降本方案</span></h1>
+      <p class="reading-deck">一次模型调用的费用，由各类 Token 的用量和单价决定。评估降本效果时，同时看任务通过率和每个成功任务的成本。</p>
+    </header>
+    <div class="reading-body token-body">
 
-  <section id="concepts" aria-labelledby="concepts-title">
-    <h2 id="concepts-title">基本概念</h2>
+  <section class="reading-section" id="concepts" aria-labelledby="concepts-title">
+    <h2 data-chapter id="concepts-title">基本概念</h2>
     <p>Token 是模型处理内容的计量单位，不等同于字数。同一段文字在不同模型中可能对应不同数量的 Token，实际用量以接口返回的 <code>usage</code> 或账单明细为准。</p>
     <dl class="measure">
       <div><dt>输入</dt><dd>本次调用传给模型的内容，包括用户问题、系统提示、历史消息和工具结果等。</dd></div>
@@ -46,10 +47,10 @@
     <p class="compact"><strong>缓存如何建立：</strong>隐式缓存由服务商自动匹配符合条件的输入，常见是相同前缀；显式缓存由调用方通过接口指定缓存范围或创建可引用的缓存对象。两者的最低长度、保留期限和收费按模型与渠道核对。</p>
   </section>
 
-  <section id="rules" aria-labelledby="rules-title">
-    <h2 id="rules-title">计费规则</h2>
+  <section class="reading-section" id="rules" aria-labelledby="rules-title">
+    <h2 data-chapter id="rules-title">计费规则</h2>
     <p>以单次模型调用为单位，将用量拆成互不重复的计价项。单价以“货币单位 / 百万 Token”标示时，公式如下：</p>
-    <div class="formula">
+    <div class="reading-note">
       <p><strong>Token 费用</strong> = 各类「Token 用量 × 对应单价」之和 ÷ 1,000,000</p>
       <p><strong>请求总费用</strong> = Token 费用 + 另计费用</p>
     </div>
@@ -62,21 +63,6 @@
         <tr><th scope="row">输出</th><td>按服务商定义的计费输出量计价。推理 Token 已计入输出总量时，不另计一次。</td></tr>
       </tbody>
     </table>
-    <h3>动手算一笔</h3>
-    <p>调整每个计价项的用量和单价，查看单次调用的 Token 费用。默认数字为假设值，单价单位是元／百万 Token；缓存存储和工具等另计费用未包含在内。</p>
-    <form class="token-calculator" id="calculator">
-      <table aria-label="单次调用 Token 费用计算器">
-        <thead><tr><th scope="col">计价项</th><th scope="col">Token 数</th><th scope="col">单价</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">普通输入</th><td><input type="number" required min="0" step="1" inputmode="numeric" aria-label="普通输入 Token 数" id="input-n" value="3000"></td><td><input type="number" required min="0" step="any" inputmode="decimal" aria-label="普通输入单价" id="input-p" value="2"></td></tr>
-          <tr><th scope="row">缓存读取</th><td><input type="number" required min="0" step="1" inputmode="numeric" aria-label="缓存读取 Token 数" id="cache-n" value="1000"></td><td><input type="number" required min="0" step="any" inputmode="decimal" aria-label="缓存读取单价" id="cache-p" value="0.5"></td></tr>
-          <tr><th scope="row">缓存写入</th><td><input type="number" required min="0" step="1" inputmode="numeric" aria-label="缓存写入 Token 数" id="write-n" value="0"></td><td><input type="number" required min="0" step="any" inputmode="decimal" aria-label="缓存写入单价" id="write-p" value="0"></td></tr>
-          <tr><th scope="row">输出</th><td><input type="number" required min="0" step="1" inputmode="numeric" aria-label="输出 Token 数" id="output-n" value="500"></td><td><input type="number" required min="0" step="any" inputmode="decimal" aria-label="输出单价" id="output-p" value="8"></td></tr>
-        </tbody>
-      </table>
-      <p class="result">示例费用 <output id="cost" aria-live="polite">¥0.0105</output></p>
-    </form>
-    <noscript><p>默认示例费用为 0.0105 元。启用 JavaScript 后可交互重算。</p></noscript>
     <h3>另计费用</h3>
     <ul>
       <li><strong>缓存存储费：</strong>按缓存容量和保留时间计费。Seed-2.0-Lite 的显式缓存为 0.017 元／百万 Token／小时，按自然小时账期计量。</li>
@@ -104,87 +90,58 @@
     </ul>
   </section>
 
-  <section id="prices" aria-labelledby="prices-title">
-    <h2 id="prices-title">代表模型标准价</h2>
-    <p>以下是 2026 年 11 月 30 日的公开定价快照，按币种分列，每个系列内按输出价从低到高排列。表中为付费在线文本调用的基准档，结算以实际生效价卡为准。</p>
-    <div class="price-bands">
-      <div class="price-band" aria-labelledby="price-usd">
-        <h3 id="price-usd">美元／百万 Token</h3>
-        <div class="price-series">
-          <header><h4 id="price-gpt">OpenAI GPT</h4></header>
-          <p class="series-note" id="basis-gpt">OpenAI API · Standard 短输入档</p>
-          <table class="price-grid" aria-labelledby="price-gpt" aria-describedby="price-usd basis-gpt">
-            <thead><tr><th scope="col">型号</th><th scope="col">普通输入</th><th scope="col">缓存读取</th><th scope="col">输出</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">GPT-6 Luna</th><td>0.10</td><td>0.01</td><td>0.50</td></tr>
-              <tr><th scope="row">GPT-6.2 Sol</th><td>2.00</td><td>0.10</td><td>10.00</td></tr>
-              <tr><th scope="row">GPT-6.2 Astra</th><td>8.00</td><td>0.40</td><td>40.00</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="price-series">
-          <header><h4 id="price-claude">Anthropic Claude</h4></header>
-          <p class="series-note" id="basis-claude">Claude API · 常规，Haiku 取短输入档</p>
-          <table class="price-grid" aria-labelledby="price-claude" aria-describedby="price-usd basis-claude">
-            <thead><tr><th scope="col">型号</th><th scope="col">普通输入</th><th scope="col">缓存读取</th><th scope="col">输出</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Haiku 5.5</th><td>0.10</td><td>0.01</td><td>0.50</td></tr>
-              <tr><th scope="row">Sonnet 5.5</th><td>2.00</td><td>0.10</td><td>10.00</td></tr>
-              <tr><th scope="row">Opus 5.5</th><td>4.00</td><td>0.20</td><td>20.00</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="price-series">
-          <header><h4 id="price-gemini">Google Gemini</h4></header>
-          <p class="series-note" id="basis-gemini">Gemini Developer API · Standard</p>
-          <table class="price-grid" aria-labelledby="price-gemini" aria-describedby="price-usd basis-gemini">
-            <thead><tr><th scope="col">型号</th><th scope="col">普通输入</th><th scope="col">缓存读取</th><th scope="col">输出</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">3.5 Flash-Lite</th><td>0.30</td><td>0.03</td><td>2.50</td></tr>
-              <tr><th scope="row">4 Hydrogen</th><td>1.50</td><td>0.075</td><td>7.50</td></tr>
-              <tr><th scope="row">4 Neon</th><td>3.00</td><td>0.15</td><td>15.00</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="price-band" aria-labelledby="price-cny">
-        <h3 id="price-cny">人民币元／百万 Token</h3>
-        <div class="price-series">
-          <header><h4 id="price-deepseek">DeepSeek</h4></header>
-          <p class="series-note" id="basis-deepseek">DeepSeek 官方直连 · 高峰时段</p>
-          <table class="price-grid" aria-labelledby="price-deepseek" aria-describedby="price-cny basis-deepseek">
-            <thead><tr><th scope="col">型号</th><th scope="col">普通输入</th><th scope="col">缓存读取</th><th scope="col">输出</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">V4.1 Flash</th><td>2.00</td><td>0.04</td><td>8.00</td></tr>
-              <tr><th scope="row">V4 Pro</th><td>9.00</td><td>0.30</td><td>27.00</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="price-series">
-          <header><h4 id="price-glm">智谱 GLM</h4></header>
-          <p class="series-note" id="basis-glm">智谱开放平台 · 常规</p>
-          <table class="price-grid" aria-labelledby="price-glm" aria-describedby="price-cny basis-glm">
-            <thead><tr><th scope="col">型号</th><th scope="col">普通输入</th><th scope="col">缓存读取</th><th scope="col">输出</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">GLM-5.3-Flash</th><td>0.80</td><td>0.23</td><td>2.80</td></tr>
-              <tr><th scope="row">GLM-5.3-FlashX</th><td>2.00</td><td>0.57</td><td>7.00</td></tr>
-              <tr><th scope="row">GLM-5.3</th><td>8.00</td><td>2.00</td><td>28.00</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="price-series">
-          <header><h4 id="price-seed">豆包 Seed</h4></header>
-          <p class="series-note" id="basis-seed">火山方舟 · 常规在线、非音频输入</p>
-          <table class="price-grid" aria-labelledby="price-seed" aria-describedby="price-cny basis-seed">
-            <thead><tr><th scope="col">型号</th><th scope="col">普通输入</th><th scope="col">缓存读取</th><th scope="col">输出</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Seed-2.1-Lite</th><td>0.80</td><td>0.16</td><td>2.70</td></tr>
-              <tr><th scope="row">Seed-2.1-Turbo</th><td>3.00</td><td>0.60</td><td>15.00</td></tr>
-              <tr><th scope="row">Seed-2.1-Pro</th><td>6.00</td><td>1.20</td><td>30.00</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+  <section class="reading-section" id="prices" aria-labelledby="prices-title">
+    <h2 data-chapter id="prices-title">代表模型标准价</h2>
+    <p class="price-context"><time datetime="2026-11-30">2026 年 11 月 30 日</time> · 公开定价快照</p>
+    <p>按币种分表，同一系列内按输出价由低到高排列。表中是付费在线文本调用的基准档，结算以实际生效价卡为准。</p>
+    <div class="price-table" role="region" aria-labelledby="price-usd" tabindex="0">
+      <table aria-labelledby="price-usd">
+        <caption id="price-usd">美元／百万 Token</caption>
+        <colgroup><col class="model-col"><col><col><col></colgroup>
+        <thead><tr><th scope="col">模型</th><th scope="col">普通输入</th><th scope="col">缓存读取</th><th scope="col">输出</th></tr></thead>
+        <tbody aria-labelledby="price-gpt">
+          <tr class="price-group"><th id="price-gpt" scope="rowgroup" colspan="4">OpenAI GPT<span>OpenAI API · Standard 短输入档</span></th></tr>
+          <tr><th scope="row">GPT-6 Luna</th><td>0.10</td><td>0.01</td><td>0.50</td></tr>
+          <tr><th scope="row">GPT-6.2 Sol</th><td>2.00</td><td>0.10</td><td>10.00</td></tr>
+          <tr><th scope="row">GPT-6.2 Astra</th><td>8.00</td><td>0.40</td><td>40.00</td></tr>
+        </tbody>
+        <tbody aria-labelledby="price-claude">
+          <tr class="price-group"><th id="price-claude" scope="rowgroup" colspan="4">Anthropic Claude<span>Claude API · 常规，Haiku 取短输入档</span></th></tr>
+          <tr><th scope="row">Haiku 5.5</th><td>0.10</td><td>0.01</td><td>0.50</td></tr>
+          <tr><th scope="row">Sonnet 5.5</th><td>2.00</td><td>0.10</td><td>10.00</td></tr>
+          <tr><th scope="row">Opus 5.5</th><td>4.00</td><td>0.20</td><td>20.00</td></tr>
+        </tbody>
+        <tbody aria-labelledby="price-gemini">
+          <tr class="price-group"><th id="price-gemini" scope="rowgroup" colspan="4">Google Gemini<span>Gemini Developer API · Standard</span></th></tr>
+          <tr><th scope="row">3.5 Flash-Lite</th><td>0.30</td><td>0.03</td><td>2.50</td></tr>
+          <tr><th scope="row">4 Hydrogen</th><td>1.50</td><td>0.075</td><td>7.50</td></tr>
+          <tr><th scope="row">4 Neon</th><td>3.00</td><td>0.15</td><td>15.00</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="price-table" role="region" aria-labelledby="price-cny" tabindex="0">
+      <table aria-labelledby="price-cny">
+        <caption id="price-cny">人民币元／百万 Token</caption>
+        <colgroup><col class="model-col"><col><col><col></colgroup>
+        <thead><tr><th scope="col">模型</th><th scope="col">普通输入</th><th scope="col">缓存读取</th><th scope="col">输出</th></tr></thead>
+        <tbody aria-labelledby="price-deepseek">
+          <tr class="price-group"><th id="price-deepseek" scope="rowgroup" colspan="4">DeepSeek<span>DeepSeek 官方直连 · 高峰时段</span></th></tr>
+          <tr><th scope="row">V4.1 Flash</th><td>2.00</td><td>0.04</td><td>8.00</td></tr>
+          <tr><th scope="row">V4 Pro</th><td>9.00</td><td>0.30</td><td>27.00</td></tr>
+        </tbody>
+        <tbody aria-labelledby="price-glm">
+          <tr class="price-group"><th id="price-glm" scope="rowgroup" colspan="4">智谱 GLM<span>智谱开放平台 · 常规</span></th></tr>
+          <tr><th scope="row">GLM-5.3-Flash</th><td>0.80</td><td>0.23</td><td>2.80</td></tr>
+          <tr><th scope="row">GLM-5.3-FlashX</th><td>2.00</td><td>0.57</td><td>7.00</td></tr>
+          <tr><th scope="row">GLM-5.3</th><td>8.00</td><td>2.00</td><td>28.00</td></tr>
+        </tbody>
+        <tbody aria-labelledby="price-seed">
+          <tr class="price-group"><th id="price-seed" scope="rowgroup" colspan="4">豆包 Seed<span>火山方舟 · 常规在线、非音频输入</span></th></tr>
+          <tr><th scope="row">Seed-2.1-Lite</th><td>0.80</td><td>0.16</td><td>2.70</td></tr>
+          <tr><th scope="row">Seed-2.1-Turbo</th><td>3.00</td><td>0.60</td><td>15.00</td></tr>
+          <tr><th scope="row">Seed-2.1-Pro</th><td>6.00</td><td>1.20</td><td>30.00</td></tr>
+        </tbody>
+      </table>
     </div>
     <h3>其他价档与费用</h3>
     <ul class="compact">
@@ -194,8 +151,8 @@
     </ul>
   </section>
 
-  <section id="optimize" aria-labelledby="optimize-title">
-    <h2 id="optimize-title">降本方案</h2>
+  <section class="reading-section" id="optimize" aria-labelledby="optimize-title">
+    <h2 data-chapter id="optimize-title">降本方案</h2>
     <p>先按任务类型查清费用主要花在哪一项，再选措施。重点看输入长度、缓存命中率、输出量和每个任务的调用与重试次数。</p>
     <ul class="playbook" role="list">
       <li><h3>减少无效输入</h3><p>只检索相关资料，压缩过长的历史消息和工具结果，保留任务约束与关键证据。接近长输入阈值时，优先检查能否缩回低价档。</p></li>
@@ -204,11 +161,12 @@
       <li><h3>控制输出和重试</h3><p>明确交付格式、输出长度和重试上限，减少重复生成。复杂任务保留必要的推理预算。</p></li>
     </ul>
     <h3>效果验收</h3>
-    <div class="formula"><p><strong>每个成功任务的成本</strong> = 全部尝试的总费用 ÷ 达到验收标准的任务数</p></div>
+    <div class="reading-note"><p><strong>每个成功任务的成本</strong> = 全部尝试的总费用 ÷ 达到验收标准的任务数</p></div>
     <p>用同一批代表任务比较调整前后，按难度查看通过率、关键错误和 P95（第 95 百分位）延迟。将失败与返工费用计入总费用，优先推广效果和延迟都达标、且单位任务成本更低的方案。</p>
   </section>
 
-</article>
+    </div>
+  </article>
 </main>
 </body>
 </html>

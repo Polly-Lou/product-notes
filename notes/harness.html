@@ -6,23 +6,29 @@
 <meta name="description" content="从模型、Harness 和 Agent 的分工，深入到执行循环、状态与恢复、产品设计和市面上的实现。">
 <title>Agent Harness：从模型到任务执行 · polly 的 AI 产品手记</title>
 <script src="../ai-pm-assets/theme-init.js?v=warm-default-1"></script>
-<link rel="stylesheet" href="../ai-pm-assets/harness-guide.css?v=import-2">
+<link rel="stylesheet" href="../ai-pm-assets/harness-guide.css?v=reader-1">
+  <link rel="stylesheet" href="../ai-pm-assets/site-theme.css?v=1">
   <link rel="stylesheet" href="../ai-pm-assets/wordmark.css?v=1">
+  <link rel="stylesheet" href="../ai-pm-assets/article.css?v=1">
+  <script src="../ai-pm-assets/site-controls.js?v=1" defer></script>
 </head>
-<body id="top">
-<a class="skip" href="#article">跳到正文</a>
-<header class="top"><div class="wrap">
-  <div class="page-bar"><a class="brand site-signature" href="../index.html?return=1#home"><span class="signature-name" lang="en">polly</span> <span class="signature-subtitle">的 AI 产品手记</span></a><a class="button article-return" href="../sections/fundamentals.html">← 返回 AI 知识目录</a></div>
-  <nav class="nav" aria-label="章节"><a href="#concept">概念</a><a href="#architecture">结构</a><a href="#runtime">运行</a><a href="#implementation">实现</a><a href="#product">产品</a><a href="#landscape">市面形态</a></nav>
-</div></header>
-<main id="article" class="wrap">
-<section class="hero" aria-labelledby="title">
-  <div><span class="eyebrow">Agent 系统入门与实现</span>
-    <h1 id="title"><span>Agent</span><span>Harness</span></h1>
-    <p class="subtitle">模型如何变成能执行任务的 Agent</p>
-    <p class="intro">把一次模型生成拆开看：谁决定下一步，谁真的执行，谁保存状态，又凭什么说任务完成？</p>
-    <div class="actions"><a class="button primary" href="#concept">从概念开始 <span aria-hidden="true">↓</span></a><a class="button" href="#architecture">看 Harness 结构</a></div>
-  </div>
+<body class="article-page harness-page">
+  <a class="skip" href="#article">跳到正文</a>
+  <header class="site-header"><a class="brand site-signature" href="../index.html?return=1#home"><span class="signature-name" lang="en">polly</span> <span class="signature-subtitle">的 AI 产品手记</span></a><div class="site-header-actions"><a class="site-back" href="../sections/fundamentals.html" aria-label="返回目录：AI 知识"><span aria-hidden="true">←</span> 返回目录</a><button class="site-theme" type="button" hidden aria-label="切换主题">◐</button></div></header>
+<main class="reading-layout">
+  <nav class="reading-toc" aria-label="文章目录">
+    <p aria-hidden="true">目录</p>
+    <ol><li><a href="#concept">基本概念</a></li><li><a href="#architecture">运行结构</a></li><li><a href="#runtime">执行回放</a></li><li><a href="#implementation">工程实现</a></li><li><a href="#product">产品设计</a></li><li><a href="#landscape">市面形态</a></li></ol>
+  </nav>
+  <article class="reading-paper" id="article" aria-labelledby="title" tabindex="-1">
+    <header class="reading-masthead">
+      <p class="reading-label">AI 知识 / Agent 系统</p>
+      <h1 id="title">Agent Harness：从模型到任务执行</h1>
+      <p class="reading-deck">把一次模型生成拆开看：谁决定下一步，谁真的执行，谁保存状态，又凭什么说任务完成？</p>
+    </header>
+    <div class="reading-body">
+      <section class="reading-section" id="concept" aria-labelledby="concept-title">
+        <header class="section-head"><h2 id="concept-title" data-chapter>Harness 是什么？</h2><p>把模型放进一个能读取环境、调用工具、根据反馈继续推进的运行系统，模型才有机会把「知道怎么做」变成「实际做了」。</p></header>
   <figure class="map" aria-labelledby="map-caption">
     <div class="map-head"><b>职责与数据流</b><span>箭头表示请求或结果</span></div>
     <svg viewBox="0 0 424 306" role="img" aria-labelledby="map-title map-desc">
@@ -41,13 +47,9 @@
     </svg>
     <figcaption id="map-caption">工具可以由平台或第三方托管；图画的是职责边界，不是部署拓扑。</figcaption>
   </figure>
-</section>
-
-<section id="concept" aria-labelledby="concept-title">
-  <header class="section-head"><h2 id="concept-title"><span class="chapter">01</span>Harness 是什么？</h2><p>把模型放进一个能读取环境、调用工具、根据反馈继续推进的运行系统，模型才有机会把「知道怎么做」变成「实际做了」。</p></header>
   <div class="cols">
     <div class="stack">
-      <p class="formula">Agent 系统 ≈ 模型 + Harness + 任务与工具环境<small>这是职责拆解，不是固定组件清单。不同产品划在 Harness 内外的边界不完全一样。</small></p>
+      <p class="reading-note">Agent 系统 ≈ 模型 + Harness + 任务与工具环境<small>这是职责拆解，不是固定组件清单。不同产品划在 Harness 内外的边界不完全一样。</small></p>
       <dl class="defs">
         <div><dt>模型<br><small>Model</small></dt><dd>读入消息和工具描述，产生一段文本或结构化的工具调用提议。<code>call_tool</code> 是提议，不是执行回执。</dd></div>
         <div><dt>Harness<br><small>运行框架</small></dt><dd>选择给模型看什么，决定哪些操作可执行，回填结果，管理状态、预算、暂停和交付。</dd></div>
@@ -58,8 +60,8 @@
   </div>
 </section>
 
-<section id="architecture" aria-labelledby="arch-heading">
-  <header class="section-head"><h2 id="arch-heading"><span class="chapter">02</span>Harness 内部是什么结构？</h2><p>先看运行时的三件事：准备模型输入，控制执行循环，管理工具调用。</p></header>
+<section class="reading-section" id="architecture" aria-labelledby="arch-heading">
+  <header class="section-head"><h2 id="arch-heading" data-chapter>Harness 内部是什么结构？</h2><p>先看运行时的三件事：准备模型输入，控制执行循环，管理工具调用。</p></header>
   <figure class="simple-diagram" id="architecture-diagram" aria-label="Harness 核心结构简图">
     <div class="simple-inlet"><div class="simple-node"><b>用户 / 产品入口</b></div><div class="simple-arrow"><span aria-hidden="true">↕</span><small>收请求、发回复</small></div></div>
     <div class="simple-frame"><h3>Harness 运行时</h3><div class="simple-core">
@@ -78,8 +80,8 @@
 
 </section>
 
-<section id="runtime" aria-labelledby="runtime-title">
-  <header class="section-head"><h2 id="runtime-title"><span class="chapter">03</span>一轮执行是怎样跑的？</h2><p>看清一个分叉：模型返回工具请求时，执行后要回到模型；返回候选答复时，检查后就可以结束这一轮。</p></header>
+<section class="reading-section" id="runtime" aria-labelledby="runtime-title">
+  <header class="section-head"><h2 id="runtime-title" data-chapter>一轮执行是怎样跑的？</h2><p>看清一个分叉：模型返回工具请求时，执行后要回到模型；返回候选答复时，检查后就可以结束这一轮。</p></header>
   <figure class="simple-diagram" id="request-sequence" aria-label="执行循环两条主路径">
     <div class="simple-node central starter"><b>组装上下文 <span aria-hidden="true">→</span> 调用模型</b></div>
     <div class="fork-label"><span aria-hidden="true">↓</span>模型返回</div>
@@ -105,8 +107,8 @@
   <p class="caption runtime-note">在本文示例中，Step 是可追踪的一次推进，Turn 是一次交互执行，Task 是可跨轮次的业务目标。不同实现也可能使用 Run、Item、Thread 等术语。完成一个 Turn 或流式连接结束，都不是完成 Task 的证据。</p>
 </section>
 
-<section id="implementation" aria-labelledby="implementation-title">
-  <header class="section-head"><h2 id="implementation-title"><span class="chapter">04</span>把机制写进程序</h2><p>运行时的核心不是一条长 Prompt，而是一组可检查的契约：模型输出只是一种输入，只有 Harness 能推动受控执行，而业务系统的事实决定目标是否达成。</p></header>
+<section class="reading-section" id="implementation" aria-labelledby="implementation-title">
+  <header class="section-head"><h2 id="implementation-title" data-chapter>把机制写进程序</h2><p>运行时的核心不是一条长 Prompt，而是一组可检查的契约：模型输出只是一种输入，只有 Harness 能推动受控执行，而业务系统的事实决定目标是否达成。</p></header>
   <div class="contracts">
     <div class="stack">
       <h3>循环外面是任务状态机</h3>
@@ -117,7 +119,7 @@
         <div><dt>交付完成</dt><dd>满足这次目标定义的验收条件。例如「已提交」和「已到账」需要不同的业务状态。</dd></div>
         <div><dt>停止或交接</dt><dd>用户取消、预算见底、权限不足或不可恢复失败。记录最后已确认的外部状态，不把取消误写成回滚。</dd></div>
       </dl>
-      <p class="rule-note">工程建议：任务由事件推进，写入时用事件去重和版本校验；恢复时重新确认权限、目标版本和执行归属。异步回调、取消与重试并发到达时，不能各自推进一份任务。</p>
+      <p class="reading-note">工程建议：任务由事件推进，写入时用事件去重和版本校验；恢复时重新确认权限、目标版本和执行归属。异步回调、取消与重试并发到达时，不能各自推进一份任务。</p>
     </div>
     <figure class="code-sample"><figcaption>教学伪代码：Runner 调度一次任务推进</figcaption><pre><code>run(task, event):
   state = load_and_apply_once(task, event)
@@ -169,8 +171,8 @@
   </div>
 </section>
 
-<section id="product" aria-labelledby="product-title">
-  <header class="section-head"><h2 id="product-title"><span class="chapter">05</span>产品要定义什么？</h2><p>设计 Agent 产品，不只是挑一个模型和写业务规则。你要定义它能代用户做什么、何时交回控制权，以及什么事实才能对用户承诺完成。</p></header>
+<section class="reading-section" id="product" aria-labelledby="product-title">
+  <header class="section-head"><h2 id="product-title" data-chapter>产品要定义什么？</h2><p>设计 Agent 产品，不只是挑一个模型和写业务规则。你要定义它能代用户做什么、何时交回控制权，以及什么事实才能对用户承诺完成。</p></header>
   <div class="cols">
     <ol class="product-list">
       <li><div><h3>先定交付，不先定 Agent 数量</h3><p>写清输入、产物和业务验收。「生成草稿」「提交申请」「业务已办成」是不同目标。固定、可验收的步骤优先用工作流；歧义大、要根据环境决定路径的部分才交给模型。</p></div></li>
@@ -184,11 +186,11 @@
     </div>
   </div>
 
-  <p class="rule-note"><strong>上线后的产品还需要管理面。</strong> 把模型、Skill 和策略对应的生效版本与轨迹关联起来，才能回答「这次失误发生在哪套配置下」，也才有条件做定向灰度和回退。</p>
+  <p class="reading-note"><strong>上线后的产品还需要管理面。</strong> 把模型、Skill 和策略对应的生效版本与轨迹关联起来，才能回答「这次失误发生在哪套配置下」，也才有条件做定向灰度和回退。</p>
 </section>
 
-<section id="landscape" aria-labelledby="landscape-title">
-  <header class="section-head"><h2 id="landscape-title"><span class="chapter">06</span>市面上的 Harness 有哪些形态？</h2><p>成品 Agent、可编程运行时和编排底座不在同一层。比较时先问：执行循环和持久状态由谁提供？我还需要自己定义哪些产品行为？</p></header>
+<section class="reading-section" id="landscape" aria-labelledby="landscape-title">
+  <header class="section-head"><h2 id="landscape-title" data-chapter>市面上的 Harness 有哪些形态？</h2><p>成品 Agent、可编程运行时和编排底座不在同一层。比较时先问：执行循环和持久状态由谁提供？我还需要自己定义哪些产品行为？</p></header>
   <div class="table-wrap"><table aria-label="代表性 Harness 方案对比">
     <thead><tr><th scope="col">代表与形态</th><th scope="col">它负责什么</th><th scope="col">接入时还要决定什么</th></tr></thead>
     <tbody>
@@ -202,8 +204,10 @@
   <p class="caption table-note">代表性选例，不是完整名录或能力排名。权限、部署和接口会随产品变化。</p>
 </section>
 
+      <p class="reading-end">教学页面。回放不调用模型、工具或外部系统。</p>
+    </div>
+  </article>
 </main>
-<footer class="footer"><div class="wrap"><span>教学页面。回放不调用模型、工具或外部系统。</span></div></footer>
 <script>
 (() => {
   'use strict';

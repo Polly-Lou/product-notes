@@ -5,36 +5,56 @@
   <title>把策略思考连成一条主线 · polly 的 AI 产品手记</title>
   <meta name="description" content="从一次与 mentor 的讨论出发，把问题、归因、方案、副作用和指标验证连成五步思考链条。">
   <script src="../ai-pm-assets/theme-init.js?v=warm-default-1"></script>
-  <link rel="stylesheet" href="../ai-pm-assets/library.css"><link rel="stylesheet" href="../ai-pm-assets/reader.css"><link rel="stylesheet" href="../ai-pm-assets/reading-palette.css?v=clear-return-1"><link rel="stylesheet" href="../ai-pm-assets/reflection.css">
+  <link rel="stylesheet" href="../ai-pm-assets/site-theme.css?v=1">
   <link rel="stylesheet" href="../ai-pm-assets/wordmark.css?v=1">
+  <link rel="stylesheet" href="../ai-pm-assets/article.css?v=1">
+  <script src="../ai-pm-assets/site-controls.js?v=1" defer></script>
 </head>
-<body>
+<body class="article-page">
   <a class="skip" href="#article">跳到正文</a>
-  <header class="top"><div class="wrap top-inner"><a class="brand site-signature" href="../index.html?return=1#home"><span class="signature-name" lang="en">polly</span> <span class="signature-subtitle">的 AI 产品手记</span></a><a class="back" href="../sections/reflections.html">← 返回感悟目录</a></div></header>
-  <main class="reader reflection" id="article" style="--swatch:#b89c78">
-    <header class="reader-head"><p class="tag">产品感悟 / 策略思考</p><h1>把策略思考连成一条主线</h1><p class="article-meta">polly</p></header>
-    <article>
+  <header class="site-header"><a class="brand site-signature" href="../index.html?return=1#home"><span class="signature-name" lang="en">polly</span> <span class="signature-subtitle">的 AI 产品手记</span></a><div class="site-header-actions"><a class="site-back" href="../sections/reflections.html" aria-label="返回目录：产品感悟"><span aria-hidden="true">←</span> 返回目录</a><button class="site-theme" type="button" hidden aria-label="切换主题">◐</button></div></header>
+<main class="reading-layout">
+  <nav class="reading-toc" aria-label="文章目录">
+    <p aria-hidden="true">目录</p>
+    <ol><li><a href="#problem">问题定位</a></li><li><a href="#cause">机制归因</a></li><li><a href="#strategy">策略设计</a></li><li><a href="#side-effects">副作用</a></li><li><a href="#validation">指标验证</a></li></ol>
+  </nav>
+  <article class="reading-paper" id="article" aria-labelledby="title" tabindex="-1">
+    <header class="reading-masthead">
+      <p class="reading-label">产品感悟 / 策略思考</p>
+      <h1 id="title">把策略思考连成一条主线</h1>
+      <p class="reading-byline">polly</p>
+    </header>
+    <div class="reading-body">
       <p>跟 mentor 讨论策略的时候，我发牢骚说：“策略这个东西，我一会儿觉得可行，一会儿觉得不可行，很混乱。”</p>
       <p>mentor 说：你很明显是缺乏一条思考的主线，没有形成完整的思考链路。</p>
       <p>确实，我的策略和想法大多是孤立地冒出来的，听起来“感觉有道理”，但是很容易被吊起来全方位拷打。</p>
       <p>会后我复盘了整场讨论，提炼成了一套和业务无关的 5 步思考链条。</p>
       <blockquote class="thought-chain"><p>问题是什么 → 为什么会产生 → 什么策略能规避 → 会引入什么新问题 → 指标怎么验证</p></blockquote>
-      <h2>1. 问题是什么</h2>
+      <section class="reading-section" id="problem">
+        <h2 data-chapter>问题是什么</h2>
       <p>可以从两个角度来定位问题，一个告诉你“哪里坏了”，一个告诉你“什么还没被覆盖”，两条路都要走。</p>
       <ul><li>从现有方案的缺陷出发：去线上数据找现有方案失效的 case。</li><li>从使用者的真实场景出发：去调研和日常观察，补线上没暴露的情况。</li></ul>
       <p>“清晰了又模糊”的根源就在这：问题没站稳，方案没有锚点，怎么想都是飘的。</p>
-      <h2>2. 为什么会产生</h2>
+      </section>
+      <section class="reading-section" id="cause">
+        <h2 data-chapter>为什么会产生</h2>
       <p>问题不能停在现象层（“结果不对”），要归因到机制层，定位到现有策略的具体缺陷。</p>
       <p>现有策略的哪个设计、在这个场景下、以什么方式导致了失效。归因不落到具体缺陷上，后面的方案就没有靶子。</p>
-      <h2>3. 什么策略能规避</h2>
+      </section>
+      <section class="reading-section" id="strategy">
+        <h2 data-chapter>什么策略能规避</h2>
       <p>定位到机制的缺陷之后，要思考什么策略可以解决现有发现的问题，以及和现在的链路怎么融合。</p>
       <ul><li>怎么解决：什么机制能堵住这个缺陷？单一机制补不齐时，优先考虑互补叠加（用另一个机制堵住这个机制的盲区）或结构性分层（性质不同的东西分开治理，再定义流转规则）。</li><li>怎么融合：新策略和现有链路是什么关系——补位、替换还是并行？已有机制往往已经解决了问题的一部分，你的增量在哪、和它的边界怎么划？</li></ul>
       <p>不想清楚融合就动手，代价很直接：和已有机制重复的策略，做了也白做；和已有机制冲突的策略，上了会互相打架。</p>
-      <h2>4. 会引入什么新问题</h2>
+      </section>
+      <section class="reading-section" id="side-effects">
+        <h2 data-chapter>会引入什么新问题</h2>
       <p>策略提出来之后，第一件事是拷打它：上线之后，会不会带来新的问题？</p>
       <p>两个自查动作：</p>
       <ul><li>极端场景攻击：构造边界 case 打自己——多个条件同时满足时，规则还算得清吗？输入的分布随时间变化时，规则还适用吗？</li><li>自洽性检验：几个 idea 放一起看——矛盾吗？指向同一个维度吗？</li></ul>
-      <h2>5. 指标怎么验证</h2>
+      </section>
+      <section class="reading-section" id="validation">
+        <h2 data-chapter>指标怎么验证</h2>
       <h3>指标怎么定</h3>
       <ul><li>先问“没有它会怎样”——说不出具体危害的策略，可能根本不必要；说得出来，危害就是指标要捕捉的东西。</li><li>定在端到端的结果上，不定在中间指标上——手段变好不等于结果变好。</li></ul>
       <h3>效果怎么推</h3>
@@ -42,7 +62,9 @@
       <p>我越来越觉得，出策略可能本身不难，难的是怎么验证策略是有效的，是有增益的。</p>
       <blockquote><p>思考的成长过程很艰难，但我需要。</p></blockquote>
 
-    </article>
+      </section>
+    </div>
+  </article>
 
   </main>
 </body>

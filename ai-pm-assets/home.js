@@ -1,8 +1,6 @@
 (() => {
  const $=s=>document.querySelector(s),root=document.documentElement;
  const reduced=matchMedia('(prefers-reduced-motion:reduce)'),pointer=matchMedia('(hover:hover) and (pointer:fine)');
- const theme=$('.theme'),dark=()=>root.dataset.theme==='dark';
- if(theme){const label=()=>theme.setAttribute('aria-label',dark()?'切换浅色主题':'切换深色主题');label();theme.hidden=false;theme.onclick=()=>{root.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('ai-pm-theme',root.dataset.theme);}catch{}label();dispatchEvent(new Event('site-theme-change'));};}
  const cards=[...document.querySelectorAll('a.category')];
  const legacy=cards.find(card=>card.id===location.hash.slice(1));
  if(legacy){location.replace(legacy.href);return;}

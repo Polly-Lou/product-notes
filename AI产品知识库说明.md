@@ -10,7 +10,7 @@
 
 | 分类 | 目录页 | 当前内容 |
 | --- | --- | --- |
-| AI 知识 | `sections/fundamentals.html` | Agent Harness 指南、Token 计费规则与降本方案（含价格快照和交互计算器） |
+| AI 知识 | `sections/fundamentals.html` | Agent Harness 指南、Token 计费规则与降本方案（含按币种整理的价格快照） |
 | AI 产品拆解 | `sections/cases.html` | Grok Bot |
 | 产品感悟 | `sections/reflections.html` | 策略思考、AI 策略 PM 实习感悟 |
 | Skills 推荐 | `sections/skills.html` | 待添加 |
@@ -23,7 +23,7 @@
 
 首页不显示文章列表或正文，不使用目录弹窗，也不展示或加载 3D 书。文章页面不展示来源附注、原帖链接、参考资料区或引用编号；学习书签中的站点链接作为收藏内容保留。
 
-首页样式和轻交互位于 `ai-pm-assets/home.css`、`home.js`；字母交互位于 `type-lens.css`、`type-lens.js`；目录页样式位于 `directory.css`；文章样式位于 `reader.css`、`reading-palette.css`；感悟文章另用 `reflection.css`。主题初始化位于 `theme-init.js`，入场动画位于 `type-intro.css`、`type-intro.js`。
+全站底色、字标、页眉和控件共用 `ai-pm-assets/site-theme.css`、`wordmark.css`；主题切换和文章目录跟随由 `site-controls.js` 处理。分类页在页眉返回首页，文章页在同一位置返回所属分类。文章共用 `article.css`：宽屏侧栏目录、窄屏顶部目录、编号章节、重点框；专题样式只管表格、图解和回放。首页卡片和动画继续使用 `home.css`、`home.js`、`type-intro.*`、`type-lens.*`。
 
 增加文章时，在相应目录页添加一条 `a.entry`，链接指向独立的文章 HTML，并更新目录页与首页卡片的数量。Skills 与个人经历只填写真实使用和经历，不用占位文案冒充经验。
 

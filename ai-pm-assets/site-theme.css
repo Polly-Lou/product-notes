@@ -1,0 +1,116 @@
+/* The same paper, ink and controls from the homepage to the reader. */
+:root {
+  color-scheme: light;
+  --paper: #f7f3eb;
+  --ink: #302d29;
+  --text: #685d52;
+  --line: #d9d0c2;
+  --accent: #9d543b;
+  --accent-text: #824631;
+  --card: #fffaf1;
+  --soft: #eee5d7;
+  --surface: #faf6ef;
+  --glass: rgba(255, 255, 255, .25);
+  --glass-top: rgba(255, 255, 255, .5);
+  --glass-line: rgba(72, 59, 44, .14);
+  --shadow: rgba(63, 48, 30, .055);
+  --gutter: clamp(1.2rem, 5.5vw, 5rem);
+  --site-width: 86rem;
+  --site-header-height: 4.5rem;
+  --ease: cubic-bezier(.22, .7, .2, 1);
+  --site-sans: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  --product-display: "Baskerville", "Iowan Old Style", "Times New Roman", serif;
+}
+
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --paper: #161412;
+  --ink: #ece5d8;
+  --text: #bdb3a3;
+  --line: #312b25;
+  --accent: #e5b94e;
+  --accent-text: var(--accent);
+  --card: #24201c;
+  --soft: #2c2721;
+  --surface: #1d1a17;
+  --glass: rgba(255, 255, 255, .01);
+  --glass-top: rgba(255, 255, 255, .035);
+  --glass-line: rgba(236, 229, 216, .1);
+  --shadow: rgba(0, 0, 0, .06);
+}
+
+html { scrollbar-gutter: stable; }
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: clamp(.5rem, 2vw, 1.7rem);
+  width: min(var(--site-width), calc(100% - 2 * var(--gutter)));
+  min-height: var(--site-header-height);
+  margin-inline: auto;
+  padding: 0;
+  border-bottom: 1px solid var(--glass-line);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(20px);
+}
+
+.site-header .site-signature {
+  display: inline-block;
+  color: var(--ink);
+  font-size: var(--signature-size, 16px);
+  text-decoration: none;
+}
+
+.site-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: clamp(.45rem, 1.3vw, .9rem);
+  margin-inline-start: auto;
+}
+
+.site-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  min-height: 44px;
+  padding: .35rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--card);
+  font: 600 .875rem/1.25 var(--site-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-back:hover { color: var(--accent); background: var(--soft); }
+.site-theme {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--glass);
+  font: 18px/1 var(--site-sans);
+  cursor: pointer;
+}
+.site-theme:hover { background: var(--soft); }
+.site-header :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.site-header [hidden] { display: none !important; }
+
+@media (max-width: 620px) {
+  :root { --gutter: 1.3rem; --site-header-height: 4.2rem; }
+  .site-back { padding-inline: .6rem; font-size: .8125rem; }
+  .site-theme { width: 32px; height: 32px; }
+}
+@media (max-width: 350px) {
+  :root { --gutter: 1rem; }
+  .site-back { padding-inline: .45rem; font-size: .75rem; }
+  .site-header .site-signature { --signature-size: 13px; }
+}
