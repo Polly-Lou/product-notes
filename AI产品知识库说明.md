@@ -1,4 +1,6 @@
-# Product Notes · polly
+# polly 的 AI 产品手记
+
+页眉、页脚、开屏署名和浏览器标题统一使用「polly 的 AI 产品手记」，暂不显示 Logo。开屏与首页的互动字样仍是 Product Notes。
 
 网站保持本地 HTML，打开 `index.html` 或通过本地预览服务访问即可。默认淡黄色浅色主题；手动切换后会记住选择。
 
@@ -8,7 +10,7 @@
 
 | 分类 | 目录页 | 当前内容 |
 | --- | --- | --- |
-| AI 知识 | `sections/fundamentals.html` | Agent Harness 完整指南（含结构图与教学回放）、Token 计费 |
+| AI 知识 | `sections/fundamentals.html` | Agent Harness 指南、Token 计费规则与降本方案（含价格快照和交互计算器） |
 | AI 产品拆解 | `sections/cases.html` | Grok Bot |
 | 产品感悟 | `sections/reflections.html` | 策略思考、AI 策略 PM 实习感悟 |
 | Skills 推荐 | `sections/skills.html` | 待添加 |

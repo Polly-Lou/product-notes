@@ -18,6 +18,13 @@
 @supports not (backdrop-filter:blur(1px)){.category{background:color-mix(in srgb,var(--card) 88%,transparent)}}
 @media(max-width:900px){.category h3{font-size:22px}.category .category-summary{padding-inline:1.25rem}.category-icon{left:1.25rem}.category-footer{left:1.25rem;right:1.25rem}}
 @media(max-width:620px){:root{--nav-height:4.2rem;--gutter:1.3rem}.header{gap:.7rem}.brand{font-size:19px;gap:.45rem}.brand img{width:29px;height:29px}.header nav{gap:.7rem}.header nav a{font-size:12px;min-height:44px}.theme{width:32px;height:32px;font-size:17px}.knowledge-workspace{padding-top:1.5rem}.site-heading{margin-bottom:1.6rem}.site-heading h1{font-size:2.9rem}.group-count{font-size:11px}.categories{grid-template-columns:1fr;gap:.7rem}.category .category-summary{min-height:11.3rem;padding:1.2rem 1.35rem 3.2rem}.category-icon{left:1.35rem;top:1.3rem}.category-description{max-width:76%;font-size:15px;margin-top:.6rem}.category-topics{margin-top:.4rem}.category-art{right:1.2rem;width:62px;height:62px}.category-footer{left:1.35rem;right:1.35rem}.category h3{font-size:23px}.catalog-group+.catalog-group{margin-top:2.2rem}.group-heading h2{font-size:23px}.page-journal .category:last-child:nth-child(odd) summary{min-height:10.4rem}.page-personal .category .category-summary{min-height:8.6rem}.reading-sheet{width:calc(100% - 28px);max-height:calc(100dvh - 32px);border-radius:21px;padding:1.3rem}.sheet-heading{gap:.65rem}.sheet-heading h2{font-size:25px}.sheet-icon{width:23px;height:23px}.entry strong{font-size:18px}.sheet-controls button{width:40px;height:40px}.footer{margin-top:2rem;padding-bottom:1.4rem}.footer p{display:none}}
-@media(max-width:380px){.header .brand img{display:none}.header nav{gap:.55rem}.header{gap:.55rem}}
+@media(max-width:620px){.header .brand{font-size:16px}}
+@media(max-width:430px){
+  :root{--nav-height:5.5rem}
+  .header{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:2.65rem minmax(44px,1fr);column-gap:.75rem;row-gap:0}
+  .header .brand{justify-self:start}
+  .header nav{grid-area:2/1/3/-1;margin-left:0;gap:1.15rem}
+  .header .theme{grid-area:1/2}
+}
 @media(prefers-reduced-motion:reduce){.category,.category-art,.ambient-light{transform:none!important;transition:none}.category:before,.category-toggle{transition:none}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

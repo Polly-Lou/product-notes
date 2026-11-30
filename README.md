@@ -1,4 +1,4 @@
-# Product Notes · polly
+# polly 的 AI 产品手记
 
 个人产品手记与 AI 知识网站。纯 HTML、CSS 和 JavaScript，不需要 npm 依赖。
 

@@ -1,0 +1,35 @@
+@font-face {
+  font-family: "Notes Serif SC";
+  src: url("wordmark-serif.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+20, U+41, U+49, U+4EA7, U+54C1, U+624B, U+7684, U+8BB0;
+}
+
+.site-signature {
+  display: inline-block;
+  white-space: nowrap;
+  font-family: "Notes Serif SC", "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+  font-size: var(--signature-size, 15px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: .035em;
+}
+
+.signature-name {
+  font-family: var(--product-display, "Baskerville", "Iowan Old Style", "Times New Roman", serif);
+  font-size: 1.7em;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.025em;
+}
+
+.header .site-signature, .intro-topline .site-signature { font-size: var(--signature-size, 16px); }
+.footer .site-signature { font-size: 13px; }
+
+@media (max-width: 620px) {
+  .site-signature { --signature-size: 14px; }
+  .page-bar .site-signature { --signature-size: 13px; }
+}
