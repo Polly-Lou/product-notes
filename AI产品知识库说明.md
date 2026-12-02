@@ -11,7 +11,7 @@
 | 分类 | 目录页 | 当前内容 |
 | --- | --- | --- |
 | AI 知识 | `sections/fundamentals.html` | Agent Harness 指南、Token 计费规则与降本方案（含按币种整理的价格快照） |
-| AI 产品拆解 | `sections/cases.html` | Grok Bot |
+| AI 产品拆解 | `sections/cases.html` | Grok Bot 机制拆解：资源归属、Agent 分工、Bot 记忆、上下文与协作 |
 | 产品感悟 | `sections/reflections.html` | 策略思考、AI 策略 PM 实习感悟 |
 | Skills 推荐 | `sections/skills.html` | 待添加 |
 | 学习书签 | `sections/links.html` | Oil Book、Zero2Agent |
