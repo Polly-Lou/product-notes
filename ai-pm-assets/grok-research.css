@@ -24,18 +24,37 @@
 .grok-page .source-points { margin: .45rem 0 1.25rem; }
 
 .grok-page .source-figure {
+  --diagram-paper: #e3eef4;
+  --diagram-group: #d4e5ed;
+  --diagram-tile: #f7fbfd;
+  --diagram-emphasis: #c8e2ef;
+  --diagram-edge: #8ea9ba;
+  --diagram-ink: #192f41;
+  --diagram-text: #405a6d;
+  --diagram-accent: #205c75;
   padding: clamp(.8rem, 2vw, 1.25rem);
-  border: 1px solid var(--line);
+  border: 1px solid var(--diagram-edge);
   border-radius: 9px;
-  background: var(--card);
+  color: var(--diagram-ink);
+  background: var(--diagram-paper);
+}
+
+:root[data-theme=dark] .grok-page .source-figure {
+  --diagram-paper: #202f3d;
+  --diagram-group: #2b4153;
+  --diagram-tile: #233646;
+  --diagram-emphasis: #284c60;
+  --diagram-edge: #7895a8;
+  --diagram-ink: #eff7fc;
+  --diagram-text: #bdcfdb;
+  --diagram-accent: #a4dcf2;
 }
 
 .grok-page .source-figure figcaption {
-  color: var(--ink);
   font-weight: 680;
   margin-bottom: .9rem;
 }
-.grok-page .source-figure figcaption small { display: block; color: var(--text); font-weight: 450; }
+.grok-page .source-figure figcaption small { display: block; color: var(--diagram-text); font-weight: 450; }
 
 .grok-page .resource-diagram {
   display: grid;
@@ -46,7 +65,7 @@
 .grok-page :is(.resource-account, .resource-platform) {
   padding: .75rem;
   border-radius: 7px;
-  background: var(--soft);
+  background: var(--diagram-group);
   font-size: .875rem;
 }
 
@@ -61,12 +80,13 @@
 .grok-page :is(.shared-items, .resource-platform ul) li {
   padding: .22rem .5rem;
   border-radius: 4px;
-  background: var(--surface);
+  background: var(--diagram-tile);
 }
 .grok-page .resource-platform ul { display: grid; gap: .35rem; }
 .grok-page .resource-diagram .diagram-focus {
-  color: var(--accent-text);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--diagram-accent);
+  background: var(--diagram-emphasis);
+  box-shadow: inset 0 0 0 1px var(--diagram-accent);
   font-weight: 650;
 }
 
@@ -77,22 +97,22 @@
   margin-top: .8rem;
 }
 
-.grok-page .bot-lanes > div { padding: .55rem; border-radius: 5px; background: var(--surface); }
-.grok-page .bot-lanes strong { color: var(--accent-text); }
-.grok-page .bot-lanes ul { font-size: .8125rem; color: var(--text); line-height: 1.6; }
+.grok-page .bot-lanes > div { padding: .55rem; border-radius: 5px; background: var(--diagram-tile); }
+.grok-page .bot-lanes strong { color: var(--diagram-accent); }
+.grok-page .bot-lanes ul { font-size: .8125rem; color: var(--diagram-text); line-height: 1.6; }
 .grok-page .sequence-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.grok-page .actor-box { fill: var(--surface); stroke: var(--line); }
-.grok-page .actor-bot, .grok-page .sequence-status { fill: var(--soft); }
+.grok-page .actor-box { fill: var(--diagram-tile); stroke: var(--diagram-edge); }
+.grok-page .actor-bot, .grok-page .sequence-status { fill: var(--diagram-emphasis); }
 .grok-page .actor-name, .grok-page .message-label { text-anchor: middle; }
-.grok-page .actor-name { fill: var(--ink); font-size: 14px; font-weight: 700; }
-.grok-page .message-label, .grok-page .sequence-note { fill: var(--text); font-size: 12.5px; }
-.grok-page .lifeline { stroke: var(--line); stroke-dasharray: 4 4; fill: none; }
-.grok-page .sequence-line { stroke: var(--text); stroke-width: 1.5; fill: none; }
-.grok-page .sequence-accent { stroke: var(--accent-text); }
+.grok-page .actor-name { fill: var(--diagram-ink); font-size: 14px; font-weight: 700; }
+.grok-page .message-label, .grok-page .sequence-note { fill: var(--diagram-text); font-size: 12.5px; }
+.grok-page .lifeline { stroke: var(--diagram-edge); stroke-dasharray: 4 4; fill: none; }
+.grok-page .sequence-line { stroke: var(--diagram-text); stroke-width: 1.8; fill: none; }
+.grok-page .sequence-accent { stroke: var(--diagram-accent); }
 .grok-page .sequence-dashed { stroke-dasharray: 4 3; }
-.grok-page :is(.accent-label, .diagram-accent-fill) { fill: var(--accent-text); }
-.grok-page .diagram-plain-fill { fill: var(--text); }
-.grok-page .diagram-note { margin: .8rem 0 0; color: var(--text); font-size: .875rem; }
+.grok-page :is(.accent-label, .diagram-accent-fill) { fill: var(--diagram-accent); }
+.grok-page .diagram-plain-fill { fill: var(--diagram-text); }
+.grok-page .diagram-note { margin: .8rem 0 0; color: var(--diagram-text); font-size: .875rem; }
 .grok-page .sequence-mobile { display: none; }
 .grok-page .source-code {
   max-width: 100%;
@@ -117,5 +137,5 @@
   .grok-page .bot-lanes { grid-template-columns: 1fr; }
   .grok-page .sequence-svg { display: none; }
   .grok-page .sequence-mobile { display: grid; padding-inline-start: 1.3rem; gap: .5rem; font-size: .875rem; }
-  .grok-page .sequence-mobile strong { display: block; color: var(--accent-text); }
+  .grok-page .sequence-mobile strong { display: block; color: var(--diagram-accent); }
 }
